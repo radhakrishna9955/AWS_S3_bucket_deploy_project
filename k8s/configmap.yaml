@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: s3portal-config
+  namespace: s3portal
+data:
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-service:3306/s3portal"
+  SPRING_DATASOURCE_USERNAME: "root"
+  AWS_REGION: "ap-south-1"
+  APP_BASE_URL: "http://your-domain.com"
+  ADMIN_EMAIL: "radhakrishnagandepalli@gmail.com"

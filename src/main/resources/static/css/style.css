@@ -1,0 +1,13 @@
+@charset "UTF-8";
+body {
+    font-family: Arial;
+}
+
+.nav-link:hover {
+    background-color: #495057;
+    border-radius: 5px;
+}
+
+.card {
+    border-radius: 10px;
+}

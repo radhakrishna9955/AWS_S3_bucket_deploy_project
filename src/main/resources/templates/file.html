@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+  <h2 class="fw-bold mb-4"><i class="fa-solid fa-folder-open text-primary me-2"></i>Available Files</h2>
+
+  <!-- Flash messages -->
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show" th:text="${success}">
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" th:text="${error}">
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Upload your own file -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-info text-white rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload a File (Requires Admin Approval)</h5>
+    </div>
+    <div class="card-body p-4">
+      <form action="/user/upload" method="post" enctype="multipart/form-data" class="d-flex gap-3">
+        <input type="file" name="file" class="form-control" required>
+        <button class="btn btn-info text-white px-4 fw-bold">Submit for Approval</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Available files list -->
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-dark text-white rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-brands fa-aws text-warning me-2"></i>Files Available to Request</h5>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">FILE</th>
+            <th>STATUS</th>
+            <th class="text-end pe-4">ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="file : ${files}">
+            <td class="ps-4">
+              <i class="fa-regular fa-file me-2 text-muted"></i>
+              <span th:text="${file}"></span>
+            </td>
+            <td>
+              <!-- Show request status if already requested -->
+              <th:block th:with="req=${myRequests.?[filename == __${file}__]}">
+                <span th:if="${!req.isEmpty()}"
+                      th:text="${req[0].status}"
+                      th:classappend="${req[0].status == 'APPROVED'} ? 'bg-success' : (${req[0].status == 'REJECTED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                      class="badge px-3 py-2 rounded-pill"></span>
+                <span th:if="${req.isEmpty()}" class="badge bg-secondary px-3 py-2 rounded-pill">Not Requested</span>
+              </th:block>
+            </td>
+            <td class="text-end pe-4">
+              <form action="/request-file" method="post" class="d-inline">
+                <input type="hidden" name="filename" th:value="${file}">
+                <button class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                  <i class="fa-solid fa-paper-plane me-1"></i>Request Access
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(files)}">
+            <td colspan="3" class="text-center py-4 text-muted">No files available yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- My Requests History -->
+  <div class="card border-0 shadow-sm rounded-4 mt-4">
+    <div class="card-header bg-secondary text-white rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>My Request History</h5>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">FILE</th>
+            <th>TYPE</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${myRequests}">
+            <td class="ps-4" th:text="${req.filename}"></td>
+            <td>
+              <span th:if="${req.uploadedByUser}" class="badge bg-info text-dark">Upload Request</span>
+              <span th:unless="${req.uploadedByUser}" class="badge bg-primary">Download Request</span>
+            </td>
+            <td>
+              <span th:text="${req.status}"
+                    th:classappend="${req.status == 'APPROVED'} ? 'bg-success' : (${req.status == 'REJECTED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                    class="badge px-3 py-2 rounded-pill"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

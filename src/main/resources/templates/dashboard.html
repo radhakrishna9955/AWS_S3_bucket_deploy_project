@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark"><i class="fa-solid fa-chart-pie text-primary me-2"></i> Dashboard</h2>
+    </div>
+
+    <div th:if="${param.profileUpdated}" class="alert alert-success alert-dismissible fade show shadow-sm rounded-4">
+        <i class="fa-solid fa-circle-check me-2"></i> Profile updated successfully!
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-5 bg-white">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                
+                <div class="col-auto text-center pe-4 border-end">
+                    <div class="position-relative d-inline-block">
+                        <img th:src="${user.profilePicture != null ? user.profilePicture : 'https://ui-avatars.com/api/?name=User&background=random'}" 
+                             alt="Profile Picture" 
+                             class="rounded-circle shadow-sm mb-2" 
+                             style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #f8f9fa;">
+                        
+                        <span th:if="${user.isProfileComplete()}" class="position-absolute bottom-0 end-0 p-2 bg-success border border-white rounded-circle shadow" title="Profile Complete" style="transform: translate(-10px, -15px);">
+                            <i class="fa-solid fa-check text-white" style="font-size: 1rem;"></i>
+                        </span>
+                        
+                        <span th:unless="${user.isProfileComplete()}" class="position-absolute bottom-0 end-0 p-2 bg-danger border border-white rounded-circle shadow" title="Action Required" style="transform: translate(-10px, -15px);">
+                            <i class="fa-solid fa-exclamation text-white" style="font-size: 1rem; width: 14px;"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <span class="badge bg-primary px-3 py-1 rounded-pill" th:text="${user.role == 'ROLE_ADMIN' ? 'Administrator' : 'Verified User'}"></span>
+                    </div>
+                </div>
+                
+                <div class="col ps-4">
+                    <h3 class="fw-bold mb-1 text-dark">
+                        <span th:text="${user.firstName != null ? user.firstName + ' ' + user.lastName : 'Welcome, New User!'}"></span>
+                    </h3>
+                    <p class="text-muted mb-3"><i class="fa-regular fa-envelope me-1"></i> <span th:text="${user.email}"></span></p>
+                    
+                    <div th:if="${user.isProfileComplete()}">
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-3">
+                                <p class="small text-muted mb-0 fw-bold">AGE & GENDER</p>
+                                <p class="mb-0 fw-semibold"><span th:text="${user.age}"></span> yrs, <span th:text="${user.gender}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="small text-muted mb-0 fw-bold">PROFESSION</p>
+                                <p class="mb-0 fw-semibold" th:text="${user.profession}"></p>
+                            </div>
+                            <div class="col-md-5">
+                                <p class="small text-muted mb-0 fw-bold">EDUCATION</p>
+                                <p class="mb-0 fw-semibold" th:text="${user.education}"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 bg-light p-3 rounded-3 border">
+                            <p class="small text-muted mb-1 fw-bold"><i class="fa-solid fa-bolt text-warning me-1"></i> SKILLS & EXPERTISE</p>
+                            <p class="mb-0 fw-semibold text-dark" th:text="${user.skills}"></p>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${user.isProfileComplete()}" class="alert alert-warning border-0 shadow-sm mt-3">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i> Your profile is incomplete. Please provide your details to unlock all features.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div th:unless="${user.isProfileComplete()}" class="modal fade" id="completeProfileModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-clipboard-user me-2"></i> Complete Your Profile</h5>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4">Because you logged in via Google, we need a few more professional details to set up your dashboard.</p>
+                    
+                    <form action="/complete-profile" method="post">
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">First Name</label>
+                                <input type="text" name="firstName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">Last Name</label>
+                                <input type="text" name="lastName" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">Gender</label>
+                                <select name="gender" class="form-select" required>
+                                    <option value="" disabled selected>Select...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">Age</label>
+                                <input type="number" name="age" class="form-control" required min="10" max="100">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">Profession / Job Title</label>
+                                <input type="text" name="profession" class="form-control" placeholder="e.g. Software Engineer" required>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="small fw-bold text-muted">Education Degree</label>
+                                <input type="text" name="education" class="form-control" placeholder="e.g. B.Tech Computer Science" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="small fw-bold text-muted">Core Skills & Knowledge</label>
+                            <input type="text" name="skills" class="form-control" placeholder="e.g. Java, Spring Boot, AWS" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 fw-bold py-2 rounded-pill">Save Details & Continue</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:unless="${user.isProfileComplete()}">
+        document.addEventListener("DOMContentLoaded", function() {
+            var myModal = new bootstrap.Modal(document.getElementById('completeProfileModal'));
+            myModal.show();
+        });
+    </script>
+    
+    </div>
+</body>
+</html>

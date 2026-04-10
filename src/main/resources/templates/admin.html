@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+
+  <h2 class="fw-bold mb-4"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Admin Control Panel</h2>
+
+  <!-- Flash Messages -->
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" th:text="${successMessage}">
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- ── UPLOAD FILE TO S3 ── -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-primary text-white rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload File to S3</h5>
+    </div>
+    <div class="card-body p-4">
+      <form action="/admin/upload" method="post" enctype="multipart/form-data" class="d-flex gap-3 align-items-end">
+        <div class="flex-grow-1">
+          <label class="small fw-bold text-muted">Select File</label>
+          <input type="file" name="file" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary px-4 fw-bold">
+          <i class="fa-solid fa-upload me-2"></i>Upload
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── FILES IN S3 ── -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-dark text-white rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-brands fa-aws me-2 text-warning"></i>Files in S3 Bucket (admin/)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">FILE NAME</th>
+              <th class="text-end pe-4">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="file : ${s3Files}">
+              <td class="ps-4">
+                <i class="fa-regular fa-file me-2 text-muted"></i>
+                <span th:text="${file}"></span>
+              </td>
+              <td class="text-end pe-4">
+                <form action="/admin/delete" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this file?')">
+                  <input type="hidden" name="key" th:value="${file}">
+                  <button class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-trash me-1"></i>Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(s3Files)}">
+              <td colspan="2" class="text-center text-muted py-4">No files uploaded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PENDING DOWNLOAD REQUESTS ── -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-warning text-dark rounded-top-4 py-3">
+      <h5 class="mb-0"><i class="fa-solid fa-inbox me-2"></i>Pending Download Requests</h5>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">USER EMAIL</th>
+            <th>FILE REQUESTED</th>
+            <th class="text-end pe-4">ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${requests}">
+            <td class="ps-4 fw-semibold" th:text="${req.username}"></td>
+            <td th:text="${req.filename}"></td>
+            <td class="text-end pe-4">
+              <a th:href="@{/admin/approve(id=${req.id})}"
+                 class="btn btn-success btn-sm rounded-pill px-3 me-2">
+                <i class="fa-solid fa-check me-1"></i>Approve
+              </a>
+              <a th:href="@{/admin/reject(id=${req.id})}"
+                 class="btn btn-danger btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-times me-1"></i>Reject
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(requests)}">
+            <td colspan="3" class="text-center text-muted py-4">No pending requests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── PENDING USER UPLOADS ── -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-purple text-white rounded-top-4 py-3"
+         style="background:#6a1b9a !important;">
+      <h5 class="mb-0 text-white"><i class="fa-solid fa-file-arrow-up me-2"></i>User Upload Approvals</h5>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">USER EMAIL</th>
+            <th>FILE NAME</th>
+            <th class="text-end pe-4">ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${uploadRequests}">
+            <td class="ps-4 fw-semibold" th:text="${req.username}"></td>
+            <td th:text="${req.filename}"></td>
+            <td class="text-end pe-4">
+              <a th:href="@{/admin/approve-upload(id=${req.id})}"
+                 class="btn btn-success btn-sm rounded-pill px-3 me-2">
+                <i class="fa-solid fa-check me-1"></i>Accept
+              </a>
+              <a th:href="@{/admin/reject-upload(id=${req.id})}"
+                 class="btn btn-danger btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-times me-1"></i>Delete
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(uploadRequests)}">
+            <td colspan="3" class="text-center text-muted py-4">No user uploads pending.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

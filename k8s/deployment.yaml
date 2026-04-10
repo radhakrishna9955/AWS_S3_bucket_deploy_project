@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s3portal-app
+  namespace: s3portal
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: s3portal
+  template:
+    metadata:
+      labels:
+        app: s3portal
+    spec:
+      containers:
+      - name: s3portal
+        image: yourdockerhubusername/s3portal:latest
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: s3portal-config
+        - secretRef:
+            name: s3portal-secrets
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 20
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
